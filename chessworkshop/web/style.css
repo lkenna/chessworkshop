@@ -80,3 +80,12 @@ input,textarea { width: 100%; display: block; margin-top: .3rem; }
   main { padding: .7rem; }
   .layout { grid-template-columns: 1fr; gap: .3rem; }
 }
+.facts { display:grid; grid-template-columns: 6em 1fr; gap:.3rem; font-variant-numeric:tabular-nums; }
+.facts dt { color:#566052; }
+.facts dd { margin:0; }
+#captured span { font-size:1.25em; }
+input[type=checkbox] { display:inline; width:auto; }
+.square.last { background-image:linear-gradient(#e6bf494f,#e6bf494f); }
+.square.checked { background-image:radial-gradient(#dc716f,#c9564c60 68%,transparent); }
+aside { border-left:1px solid #c2c2b6; padding-left:1.3rem; }
+@media(max-width:640px) { aside { border-left:0; padding-left:0; } }

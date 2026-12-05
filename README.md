@@ -7,12 +7,12 @@ Play chess, run computer games quickly, and use the same engine to try rule chan
 From the extracted repository folder:
 
 ```sh
-python3 -m chessworkshop --opponent active
+python3 -m chessworkshop
 ```
 
-You play White. Type `e4` to move the king's pawn two squares; the computer replies. Type `moves` for legal choices, `why e2 e4` to ask about a move, `undo` to take back your last turn, or `quit`. Uppercase letters are White, lowercase are Black. N is a knight. The computer players are simple policies with no claimed rating.
+The default interactive command opens the local browser board. Click a piece to see its legal destinations, then click a destination to move. Enable **Computer replies after my move** to play against the selected computer style. The position panel tracks captures, material and the last move, including while browsing history. A checked king is highlighted. The service prints its loopback URL if the browser needs to be opened manually.
 
-For two people at one keyboard, run `python3 -m chessworkshop`. For a clickable board, run `python3 -m chessworkshop --board`, then open the printed local URL in your browser. Click a piece and a highlighted destination. You can play both sides, ask the computer to move, or scrub the move history. The browser desk keeps its game while the server runs. Export PGN to keep the moves across restarts.
+Use `python3 -m chessworkshop --terminal` for two people at one keyboard, or `python3 -m chessworkshop --opponent active` for terminal play against the computer. Piped input continues to use terminal mode. Browser state lasts while the server runs; export PGN to keep the moves across restarts.
 
 ## Simulate
 
@@ -54,7 +54,7 @@ The last command must print **197281** for the opening position. The audit also 
 Mount the release attachment `chessworkshop-taiga.zip` at `/workspace` before Turn 1. Every parallel task can start from the identical zip. To play from the sandbox terminal:
 
 ```sh
-cd /workspace/chessworkshop && python3 -m chessworkshop --opponent active
+cd /workspace/chessworkshop && python3 -m chessworkshop --board
 ```
 
 To rebuild and verify the upload from a checkout:

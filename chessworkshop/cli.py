@@ -1,6 +1,7 @@
 """A single terminal entry point for play, experiments and verification."""
 
 import argparse
+import sys
 from collections import Counter
 import json
 from pathlib import Path
@@ -234,6 +235,11 @@ def main():
     )
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument(
+        "--terminal",
+        action="store_true",
+        help="use keyboard input instead of the browser",
+    )
+    modes.add_argument(
         "--board", action="store_true", help="open a local browser board"
     )
     parser.add_argument(
@@ -312,10 +318,17 @@ def main():
         )
         print("\n".join(trial.lines()))
         return
-    if args.board:
+    graphical_default = (
+        sys.stdin.isatty()
+        and not args.terminal
+        and not args.opponent
+        and args.simulate is None
+        and args.perft is None
+    )
+    if args.board or graphical_default:
         from .desk import run_server
 
-        run_server(args.port, board, args.seed)
+        run_server(args.port, board, args.seed, open_browser=sys.stdin.isatty())
     elif args.simulate is not None:
         if args.simulate < 1:
             parser.error("--simulate must be positive")

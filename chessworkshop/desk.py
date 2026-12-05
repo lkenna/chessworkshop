@@ -8,6 +8,7 @@ from threading import Lock
 from .board import Board, label, square
 from .cli import finish
 from .game import Game
+from .analysis import Inventory
 from .geometry import describe_square
 from .notation import read, write
 from .players import STYLES, choose
@@ -48,6 +49,10 @@ class Desk:
         return dict(
             revision=self.revision,
             cursor=index,
+            move_number=b.number,
+            material=Inventory.count(b).balance,
+            last_move=g.history[index - 1][1] if index else None,
+            captured=self.captured(index),
             total=len(g.history),
             board=list(b.cells),
             white=b.white,
@@ -58,6 +63,20 @@ class Desk:
             claims=g.claims() if live and not result else [],
             result=asdict(result) if result else None,
         )
+
+    def captured(self, index):
+        pieces = []
+        for ply, (move, _) in enumerate(self.game.history[:index]):
+            before = self.game.positions[ply]
+            target = before.cells[move.end]
+            if target != ".":
+                pieces.append(target)
+            elif (
+                before.cells[move.start].lower() == "p"
+                and move.start % 8 != move.end % 8
+            ):
+                pieces.append("p" if before.white else "P")
+        return pieces
 
     def snapshot(self, index=None):
         with self.lock:
@@ -72,7 +91,15 @@ class Desk:
                 )
             if action == "play":
                 move = self.game.parse(body.get("move", ""))
+                reply = body.get("reply")
+                if reply is not None and reply not in STYLES:
+                    raise ValueError("Unknown computer style")
                 self.game.play(move)
+                if reply is not None and not self.game.result():
+                    if self.game.claims():
+                        self.game.claim()
+                    else:
+                        self.game.play(choose(self.game, reply, self.rng))
             elif action == "bot":
                 if self.game.result():
                     raise ValueError("The game has ended")
@@ -108,7 +135,7 @@ class Desk:
             return write(self.game)
 
 
-def run_server(port, board=None, seed=None):
+def run_server(port, board=None, seed=None, open_browser=False):
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
     import json
     from urllib.parse import urlparse, parse_qs
@@ -176,6 +203,10 @@ def run_server(port, board=None, seed=None):
 
     with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
         print(f"Chess board: http://127.0.0.1:{server.server_port}", flush=True)
+        if open_browser:
+            import webbrowser
+
+            webbrowser.open(f"http://127.0.0.1:{server.server_port}")
         try:
             server.serve_forever()
         except KeyboardInterrupt:

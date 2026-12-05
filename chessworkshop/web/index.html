@@ -21,13 +21,15 @@
           <strong>Promote to</strong><span id="promotionChoices"></span>
         </div>
         <p id="message" role="status"></p>
-        <details>
-          <summary>Inspect selected square</summary>
+        <details open>
+          <summary>Piece &amp; square</summary>
           <p id="inspect">Select a square on the live board.</p>
         </details>
       </section>
       <aside>
-        <h2>Moves</h2>
+        <h2>Position</h2>
+        <dl class="facts"><dt>Move</dt><dd id="moveNumber"></dd><dt>Last move</dt><dd id="lastMove"></dd><dt>Material</dt><dd id="material"></dd><dt>Captured</dt><dd id="captured"></dd></dl>
+        <h2>Move history</h2>
         <div id="history" aria-label="Move history"></div>
         <div class="group">
           <button id="first" aria-label="Starting position">|◀</button>
@@ -35,7 +37,8 @@
           <button id="next" aria-label="Next move">▶</button>
           <button id="live">Live board</button>
         </div>
-        <h2>Computer</h2>
+        <h2>Play controls</h2>
+        <label><input type="checkbox" id="reply"> Computer replies after my move</label>
         <label>Playing style
           <select id="style">
             <option value="active">Develop and attack</option>

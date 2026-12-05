@@ -68,16 +68,21 @@ function button(text, action) {
   return element;
 }
 
+function playMove(move) {
+  const reply = byId("reply").checked ? byId("style").value : null;
+  order("play", {move:move.code, reply});
+}
+
 function selectMove(moves) {
   if (moves.length === 1) {
-    order("play", {move:moves[0].code});
+    playMove(moves[0]);
     return;
   }
   byId("promotions").hidden = false;
   const panel = byId("promotionChoices");
   panel.replaceChildren();
   for (const move of moves) {
-    panel.append(button(names[move.promotion], () => order("play", {move:move.code})));
+    panel.append(button(names[move.promotion], () => playMove(move)));
   }
 }
 
@@ -120,6 +125,9 @@ function renderBoard() {
         (piece === piece.toUpperCase() ? "White " : "Black ") + names[piece.toLowerCase()];
       cell.className = "square " + ((x+y)%2 ? "light" : "dark");
       cell.classList.toggle("occupied", piece !== ".");
+      const last = state.history[state.cursor - 1]?.code;
+      cell.classList.toggle("last", !!last && [last.slice(0,2), last.slice(2,4)].includes(name));
+      cell.classList.toggle("checked", state.check && piece === (state.white ? "K" : "k"));
       cell.classList.toggle("selected", name === selected);
       cell.classList.toggle("possible", targets.has(name));
       cell.setAttribute("aria-label", name + " " + description);
@@ -139,8 +147,24 @@ function render() {
   byId("turn").textContent = historical ? "Reviewing half-move " + state.cursor :
     state.result ? state.result.reason + " • " + state.result.score :
     side + " to move" + (state.check ? " • check" : "");
+  byId("moveNumber").textContent = state.move_number;
+  byId("lastMove").textContent = state.last_move || "Opening position";
+  const margin = state.material;
+  byId("material").textContent = margin === 0 ? "Even" :
+    (margin > 0 ? "White" : "Black") + " +" + (Math.abs(margin) / 100) + " pawns";
+  const captures = byId("captured");
+  captures.replaceChildren();
+  for (const piece of state.captured) {
+    const icon = document.createElement("span");
+    icon.textContent = symbols[piece];
+    icon.title = (piece === piece.toUpperCase() ? "White " : "Black ") + names[piece.toLowerCase()];
+    icon.setAttribute("aria-label", icon.title);
+    captures.append(icon);
+  }
+  if (!state.captured.length) captures.textContent = "None";
   const list = byId("history");
   list.replaceChildren();
+  if (!state.history.length) list.textContent = "Click a piece, then a highlighted destination.";
   for (let i = 0; i < state.history.length; i++) {
     const item = button(state.history[i].san, () => visit(i+1));
     item.classList.toggle("current", state.cursor === i+1);
