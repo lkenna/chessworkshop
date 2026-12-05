@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess Workshop</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/board.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Chess Workshop</h1>
+      <button id="flip">Flip board</button>
+    </header>
+    <div class="layout">
+      <section aria-label="Play chess">
+        <div class="status"><strong id="turn"></strong><span id="selection"></span></div>
+        <div id="board" role="group" aria-label="Chessboard"></div>
+        <div id="promotions" hidden>
+          <strong>Promote to</strong><span id="promotionChoices"></span>
+        </div>
+        <p id="message" role="status"></p>
+        <details>
+          <summary>Inspect selected square</summary>
+          <p id="inspect">Select a square on the live board.</p>
+        </details>
+      </section>
+      <aside>
+        <h2>Moves</h2>
+        <div id="history" aria-label="Move history"></div>
+        <div class="group">
+          <button id="first" aria-label="Starting position">|◀</button>
+          <button id="previous" aria-label="Previous move">◀</button>
+          <button id="next" aria-label="Next move">▶</button>
+          <button id="live">Live board</button>
+        </div>
+        <h2>Computer</h2>
+        <label>Playing style
+          <select id="style">
+            <option value="active">Develop and attack</option>
+            <option value="material">Favor captures</option>
+            <option value="random">Random legal moves</option>
+          </select>
+        </label>
+        <div class="group">
+          <button id="bot">Play one move</button>
+          <button id="finish">Simulate to end</button>
+        </div>
+        <div class="group">
+          <button id="undo">Undo</button>
+          <button id="claim" hidden>Claim draw</button>
+        </div>
+        <details>
+          <summary>Game and position</summary>
+          <label>Starting position (FEN)<input id="fen" placeholder="Leave blank for standard chess"></label>
+          <button id="new">Start new game</button>
+          <label>Game notation (PGN)<textarea id="pgn" rows="5"></textarea></label>
+          <div class="group">
+            <button id="import">Load moves</button>
+            <button id="export">Show game notation</button>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
