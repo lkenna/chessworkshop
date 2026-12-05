@@ -318,14 +318,7 @@ def main():
         )
         print("\n".join(trial.lines()))
         return
-    graphical_default = (
-        sys.stdin.isatty()
-        and not args.terminal
-        and not args.opponent
-        and args.simulate is None
-        and args.perft is None
-    )
-    if args.board or graphical_default:
+    if args.board:
         from .desk import run_server
 
         run_server(args.port, board, args.seed, open_browser=sys.stdin.isatty())
@@ -344,5 +337,13 @@ def main():
         if not 0 <= args.perft <= 6:
             parser.error("Choose depth 0–6")
         print(perft(board, args.perft))
+    elif sys.stdin.isatty() and sys.stdout.isatty() and not args.terminal and not args.opponent and os.environ.get("TERM","dumb")!="dumb":
+        import curses
+        from .terminal_board import launch
+        try:
+            launch(args)
+        except curses.error:
+            interactive(args)
     else:
         interactive(args)
+

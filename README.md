@@ -10,9 +10,9 @@ From the extracted repository folder:
 python3 -m chessworkshop
 ```
 
-The default interactive command opens the local browser board. Click a piece to see its legal destinations, then click a destination to move. Enable **Computer replies after my move** to play against the selected computer style. The position panel tracks captures, material and the last move, including while browsing history. A checked king is highlighted. The service prints its loopback URL if the browser needs to be opened manually.
+The default board runs inside a mouse-capable terminal. Click a piece, then a marked destination, or type a move like `e4` and press Enter. Click **Bot** for a computer reply, **Undo** to take a move back, or **Simulate** to autoplay. Uppercase pieces are White. Press Esc to leave.
 
-Use `python3 -m chessworkshop --terminal` for two people at one keyboard, or `python3 -m chessworkshop --opponent active` for terminal play against the computer. Piped input continues to use terminal mode. Browser state lasts while the server runs; export PGN to keep the moves across restarts.
+Use `--terminal` for the plain command prompt and full study commands, `--opponent active` for automatic terminal replies, or `--board` to explicitly launch the separate browser UI.
 
 ## Simulate
 
@@ -54,7 +54,7 @@ The last command must print **197281** for the opening position. The audit also 
 Mount the release attachment `chessworkshop-taiga.zip` at `/workspace` before Turn 1. Every parallel task can start from the identical zip. To play from the sandbox terminal:
 
 ```sh
-cd /workspace/chessworkshop && python3 -m chessworkshop --board
+cd /workspace/chessworkshop && python3 -m chessworkshop
 ```
 
 To rebuild and verify the upload from a checkout:
