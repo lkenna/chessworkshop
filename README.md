@@ -10,7 +10,7 @@ From the extracted repository folder:
 python3 -m chessworkshop
 ```
 
-The default board runs inside a mouse-capable terminal. Click a piece, then a marked destination, or type a move like `e4` and press Enter. Click **Bot** for a computer reply, **Undo** to take a move back, or **Simulate** to autoplay. Uppercase pieces are White. Press Esc to leave.
+The default board runs inside a mouse-capable terminal. At 80 columns by 24 rows the board shows chess symbols and piece names. The sidebar shows the selected square, legal destinations, material balance, and recent moves. Click a piece, then a marked destination, or type a move like `e4` and press Enter. Click **Bot** for a computer reply, **Undo** to take a move back, or **Simulate** to autoplay. Uppercase pieces are White. Press Esc to leave.
 
 Use `--terminal` for the plain command prompt and full study commands, `--opponent active` for automatic terminal replies, or `--board` to explicitly launch the separate browser UI.
 
