@@ -6,6 +6,29 @@ let state;
 let selected = null;
 let flipped = false;
 let busy = false;
+let playback = null;
+
+function stopPlayback() {
+  playback = null;
+  byId("finish").textContent = "Simulate game";
+}
+
+async function togglePlayback() {
+  if (playback) {
+    stopPlayback();
+    return;
+  }
+  if (busy || state.result || state.cursor !== state.total) return;
+  const run = {};
+  playback = run;
+  byId("finish").textContent = "Pause simulation";
+  for (let ply = 0; ply < 200 && playback === run && !state.result; ply++) {
+    const action = state.claims.length ? "claim" : "bot";
+    if (!await order(action, {style:byId("style").value}, true)) break;
+    if (!state.result) await new Promise(resolve => setTimeout(resolve, 800));
+  }
+  if (playback === run) stopPlayback();
+}
 let requestNumber = 0;
 
 function label(index) {
@@ -38,7 +61,8 @@ function install(next) {
   render();
 }
 
-async function order(action, fields = {}) {
+async function order(action, fields = {}, fromPlayback = false) {
+  if (!fromPlayback) stopPlayback();
   if (busy) return;
   busy = true;
   try {
@@ -53,6 +77,7 @@ async function order(action, fields = {}) {
     ++requestNumber;
     install(next);
     message(next.notice || "");
+    return true;
   } catch (error) {
     message(error.message);
   } finally {
@@ -88,6 +113,7 @@ function selectMove(moves) {
 
 async function clickSquare(index) {
   if (busy || state.cursor !== state.total || state.result) return;
+  stopPlayback();
   const target = label(index);
   const moves = state.moves.filter(m => m.start === selected && m.end === target);
   if (moves.length) {
@@ -178,6 +204,7 @@ function render() {
 }
 
 function visit(index) {
+  stopPlayback();
   if (!busy) snapshot(index).catch(error => message(error.message));
 }
 
@@ -187,7 +214,7 @@ byId("previous").onclick = () => visit(state.cursor-1);
 byId("next").onclick = () => visit(state.cursor+1);
 byId("live").onclick = () => visit();
 byId("bot").onclick = () => order("bot", {style:byId("style").value});
-byId("finish").onclick = () => order("finish", {style:byId("style").value});
+byId("finish").onclick = togglePlayback;
 byId("undo").onclick = () => order("undo");
 byId("claim").onclick = () => order("claim");
 byId("new").onclick = () => order("new", {fen:byId("fen").value.trim()});
