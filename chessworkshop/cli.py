@@ -78,7 +78,7 @@ def finish(game, rng, white, black, limit):
     return game.result() or Result("*", "simulation limit")
 
 
-def batch(board, count, seed, white, black, limit):
+def batch(board, count, seed, white, black, limit, show_moves=False):
     summary = Counter()
     print(f"{count} games • first seed {seed} • White {white} vs Black {black}")
     for i in range(count):
@@ -88,6 +88,8 @@ def batch(board, count, seed, white, black, limit):
         print(
             f"{seed+i}: {result.score} ({result.reason}), {len(game.history)} half-moves"
         )
+        if show_moves:
+            print(" ".join(notation.moves_text(game)))
     print("Totals")
     for (score, reason), n in sorted(summary.items()):
         print(f"  {score} {reason}: {n}")
@@ -247,6 +249,7 @@ def main():
     )
     parser.add_argument("--side", choices=("white", "black"), default="white")
     parser.add_argument("--port", type=int, default=8768)
+    parser.add_argument("--show-moves", action="store_true", help="print numbered moves for each batch game")
     modes.add_argument("--simulate", type=int, metavar="GAMES")
     modes.add_argument(
         "--perft", type=int, metavar="DEPTH", help="count all legal continuations"
@@ -332,6 +335,7 @@ def main():
             args.white,
             args.black,
             args.limit,
+            args.show_moves,
         )
     elif args.perft is not None:
         if not 0 <= args.perft <= 6:

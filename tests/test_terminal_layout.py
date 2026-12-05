@@ -50,3 +50,24 @@ class TerminalLayoutTests(unittest.TestCase):
     def test_promotion_clicks_present_four_pieces(self):
         layout=Layout(24,80)
         self.assertEqual([a for _,_,a in layout.buttons(True)],list("qrbn"))
+
+    def test_playback_displays_each_move_and_respects_controls(self):
+        self.table.limit = 4
+        self.table.command("auto")
+        screen = Screen(24, 80)
+        render(screen, self.table, {})
+        self.assertIn("White ", self.table.notice)
+        self.assertIn("→", screen.text())
+        self.assertIn("[Pause]", screen.text())
+        self.table.command("pause")
+        self.assertEqual(len(self.table.game.history), 1)
+        self.table.command("step")
+        self.assertEqual(self.table.playback, "paused")
+        self.assertEqual(len(self.table.game.history), 2)
+        self.assertIn("Black ", self.table.notice)
+        self.table.command("resume")
+        self.assertEqual(self.table.playback, "running")
+        self.table.command("finish")
+        self.assertEqual(len(self.table.game.history), 4)
+        self.assertIsNone(self.table.playback)
+        self.assertIn("simulation limit", self.table.notice)

@@ -1,6 +1,7 @@
 """Mouse and keyboard chessboard inside the terminal."""
 
 import curses
+from time import monotonic
 from random import Random
 from dataclasses import dataclass
 
@@ -41,9 +42,12 @@ class Layout:
             return (7 - row) * 8 + col
         return None
 
-    def buttons(self, promotion=False):
+    def buttons(self, promotion=False, playback=None):
         if promotion:
             choices = [("Queen", "q"), ("Rook", "r"), ("Bishop", "b"), ("Knight", "n")]
+        elif playback:
+            toggle = ("Pause", "pause") if playback == "running" else ("Resume", "resume")
+            choices = [toggle, ("Step", "step"), ("Finish", "finish"), ("Exit", "stop")]
         elif self.width >= 52:
             choices = [
                 ("Computer move", "bot"),
@@ -72,6 +76,9 @@ class Table:
         self.styles = (args.black, args.white)
         self.selected = None
         self.pending = []
+        self.playback = None
+        self.remaining = 0
+        self.limit = getattr(args, "limit", 200)
         self.entry = ""
         self.notice = "Click a White piece to see its legal moves."
 
@@ -82,7 +89,7 @@ class Table:
         self.pending = []
 
     def select(self, spot):
-        if self.game.result():
+        if self.playback or self.game.result():
             return
         options = [
             m for m in self.game.moves if m.start == self.selected and m.end == spot
@@ -104,6 +111,18 @@ class Table:
             )
 
     def command(self, command):
+        if self.playback:
+            if command == "stop":
+                self.playback = None
+            elif command == "finish":
+                while self.playback:
+                    self.advance()
+            elif command == "step":
+                self.playback = "paused"
+                self.advance()
+            elif command in ("pause", "resume"):
+                self.playback = "paused" if command == "pause" else "running"
+            return
         if command == "undo":
             self.game.undo()
             self.selected = None
@@ -114,16 +133,35 @@ class Table:
                 raise ValueError("Game over.")
             self.play(choose(self.game, self.styles[self.game.board.white], self.rng))
         elif command == "auto":
-            from .cli import finish
-
-            ending = finish(self.game, self.rng, self.styles[1], self.styles[0], 200)
             self.selected = None
             self.pending = []
-            self.notice = ending.reason
+            self.playback = "running"
+            self.remaining = self.limit
+            self.advance()
         elif command == "moves":
             self.notice = " ".join(self.game.notation(m) for m in self.game.moves)
         elif command:
             self.play(self.game.parse(command))
+
+    def advance(self):
+        game = self.game
+        if self.remaining > 0 and not game.result():
+            if game.claims():
+                game.claim()
+            else:
+                before = game.board
+                move = choose(game, self.styles[before.white], self.rng)
+                self.play(move)
+                self.remaining -= 1
+                side = "White" if before.white else "Black"
+                piece = NAMES[before.cells[move.start].lower()]
+                self.notice = f"{side} {piece} {label(move.start)} → {label(move.end)} ({game.history[-1][1]})"
+        ending = game.result()
+        if ending or self.remaining <= 0:
+            self.playback = None
+            reason = ending.reason if ending else "simulation limit"
+            self.notice = f"{self.notice} · {reason}"
+        self.next_move = monotonic() + 0.8
 
 
 def palette():
@@ -226,7 +264,10 @@ def render(screen, table, styles):
         put(2, x, "POSITION", curses.A_BOLD)
         put(3, x, f"Move {b.number}  ·  {balance}")
         put(5, x, "SELECTED PIECE", curses.A_BOLD)
-        if table.selected is None:
+        if table.playback:
+            put(5, x, "SIMULATION    ", curses.A_BOLD)
+            put(6, x, table.playback.capitalize())
+        elif table.selected is None:
             put(6, x, "Click a " + side.lower() + " piece")
         else:
             p = b.cells[table.selected]
@@ -248,7 +289,7 @@ def render(screen, table, styles):
                 )
             if not g.history:
                 put(14, x, "Opening position")
-    for x, text, _ in layout.buttons(bool(table.pending)):
+    for x, text, _ in layout.buttons(bool(table.pending), table.playback):
         put(layout.bottom + 1, x, text, curses.A_BOLD)
     put(layout.bottom + 2, 1, table.notice)
     put(layout.bottom + 3, 1, "Move: " + table.entry)
@@ -264,6 +305,12 @@ def run(screen, args):
     styles = palette()
     while True:
         fits = render(screen, table, styles)
+        running = fits and table.playback == "running"
+        delay = table.next_move - monotonic() if running else None
+        if delay is not None and delay <= 0:
+            table.advance()
+            continue
+        screen.timeout(max(1, int(delay * 1000)) if running else -1)
         key = screen.getch()
         if key == 27:
             return
@@ -278,7 +325,7 @@ def run(screen, args):
                 if spot is not None:
                     table.select(spot)
                 elif y == fits.bottom + 1:
-                    for start, text, action in fits.buttons(bool(table.pending)):
+                    for start, text, action in fits.buttons(bool(table.pending), table.playback):
                         if start <= x < start + len(text):
                             if table.pending:
                                 table.play(

@@ -10,14 +10,14 @@ From the extracted repository folder:
 python3 -m chessworkshop
 ```
 
-The default board runs inside a mouse-capable terminal. At 80 columns by 24 rows the board shows chess symbols and piece names. The sidebar shows the selected square, legal destinations, material balance, and recent moves. Click a piece, then a marked destination, or type a move like `e4` and press Enter. Click **Bot** for a computer reply, **Undo** to take a move back, or **Simulate** to autoplay. Uppercase pieces are White. Press Esc to leave.
+The default board runs inside a mouse-capable terminal. At 80 columns by 24 rows the board shows chess symbols and piece names. The sidebar shows the selected square, legal destinations, material balance, and recent moves. Click a piece, then a marked destination, or type a move like `e4` and press Enter. Click **Bot** for a computer reply, **Undo** to take a move back, or **Simulate** to watch the two sides play from the current position. Each turn highlights the move and names the piece, starting square, and destination. Click **Pause** to inspect the board, **Step** for one move, **Resume** to continue, **Finish** to skip to the result, or **Exit** to take over the position. Uppercase pieces are White. Press Esc to leave.
 
 Use `--terminal` for the plain command prompt and full study commands, `--opponent active` for automatic terminal replies, or `--board` to explicitly launch the separate browser UI.
 
 ## Simulate
 
 ```sh
-python3 -m chessworkshop --simulate 10 --seed 42
+python3 -m chessworkshop --simulate 10 --seed 42 --show-moves
 ```
 
 This runs ten games and reports each score and ending. An asterisk means the simulation reached its half-move limit. A capped game earns neither player a result. Omit the seed for a fresh run. Choose `random`, `material`, or `active` for either color.
